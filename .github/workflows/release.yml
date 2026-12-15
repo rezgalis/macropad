@@ -1,0 +1,73 @@
+# Push a tag vX.Y.Z (matching the version in app/src-tauri/tauri.conf.json) to build a draft release with the
+# Windows installer and the firmware. Check the draft on GitHub, then publish it; publishing also updates the web
+# flasher (pages.yml).
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        name: Tag matches the app version
+        run: |
+          version=$(node -p "require('./app/src-tauri/tauri.conf.json').version")
+          if [ "${GITHUB_REF_NAME}" != "v${version}" ] && [[ "${GITHUB_REF_NAME}" != "v${version}-"* ]]; then
+            echo "::error::tag ${GITHUB_REF_NAME} does not match tauri.conf.json version ${version}"
+            exit 1
+          fi
+          echo "version=${GITHUB_REF_NAME#v}" >>"$GITHUB_OUTPUT"
+      - name: Create the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          prerelease=$([[ "${GITHUB_REF_NAME}" == *-* ]] && echo --prerelease || true)
+          gh release create "${GITHUB_REF_NAME}" --draft --verify-tag --generate-notes \
+            --title "Macropad ${GITHUB_REF_NAME}" $prerelease
+
+  app:
+    needs: draft
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: app/src-tauri
+      - run: npm ci
+        working-directory: app
+      - name: Build the installer
+        shell: bash
+        run: npm run build
+        working-directory: app
+      - name: Attach it to the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${GITHUB_REF_NAME}" app/src-tauri/target/release/bundle/nsis/*-setup.exe --clobber
+
+  firmware:
+    needs: draft
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - run: bash firmware/ch552g_mini_keyboard/ci-build.sh "${{ needs.draft.outputs.version }}" out
+      - name: Attach it to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${GITHUB_REF_NAME}" out/*.hex --clobber

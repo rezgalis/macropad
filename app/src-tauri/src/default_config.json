@@ -1,0 +1,69 @@
+{
+  "brightness": 15,
+  "override": { "until": "app_change" },
+  "default_profile": "Default",
+  "profiles": [
+    {
+      "name": "Default",
+      "colour": "#ffb060",
+      "controls": {
+        "button1": { "keys": "prev_track" },
+        "button2": { "keys": "play_pause" },
+        "button3": { "keys": "next_track" },
+        "button4": { "keys": "volume_down" },
+        "button5": { "keys": "volume_up" },
+        "button6": { "keys": "win+d" },
+        "encoder_press": { "keys": "volume_mute" },
+        "encoder_cw": { "keys": "volume_up" },
+        "encoder_ccw": { "keys": "volume_down" }
+      }
+    },
+    {
+      "name": "VS Code",
+      "colour": "#0078d4",
+      "controls": {
+        "button1": { "keys": "ctrl+c" },
+        "button2": { "keys": "ctrl+v" },
+        "button3": { "keys": "ctrl+shift+p" },
+        "button4": { "keys": "ctrl+x" },
+        "button5": { "keys": "ctrl+z" },
+        "button6": { "keys": "ctrl+/" },
+        "encoder_press": { "keys": "ctrl+s" },
+        "encoder_cw": { "scroll": -2 },
+        "encoder_ccw": { "scroll": 2 }
+      }
+    },
+    {
+      "name": "Browser",
+      "colour": "#ff6000",
+      "controls": {
+        "button1": { "keys": "alt+left" },
+        "button2": { "keys": "ctrl+t" },
+        "button3": { "keys": "alt+right" },
+        "button4": { "keys": "ctrl+w" },
+        "button5": { "keys": "ctrl+shift+t" },
+        "button6": { "keys": "ctrl+l" },
+        "encoder_press": { "keys": "f5" },
+        "encoder_cw": { "keys": "ctrl+tab" },
+        "encoder_ccw": { "keys": "ctrl+shift+tab" }
+      }
+    },
+    {
+      "name": "Teams",
+      "colour": "#6264ff",
+      "controls": {
+        "button1": { "keys": "ctrl+shift+m" },
+        "button2": { "keys": "ctrl+shift+o" },
+        "button3": { "keys": "ctrl+shift+k" },
+        "encoder_press": { "keys": "volume_mute" },
+        "encoder_cw": { "keys": "volume_up" },
+        "encoder_ccw": { "keys": "volume_down" }
+      }
+    }
+  ],
+  "rules": [
+    { "profile": "VS Code", "exe": "Code.exe" },
+    { "profile": "Browser", "exe": ["chrome.exe", "msedge.exe", "firefox.exe"] },
+    { "profile": "Teams", "exe": "ms-teams.exe" }
+  ]
+}

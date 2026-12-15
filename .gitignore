@@ -1,0 +1,27 @@
+# Arduino build output
+firmware/**/build/
+firmware/**/build-hex/
+*.d
+
+# Tauri / Rust
+app/src-tauri/target/
+app/src-tauri/gen/
+
+# Frontend
+node_modules/
+app/dist/
+
+# Web flasher: firmware is copied in by the Pages workflow (or by hand for local testing)
+web/firmware/
+
+# Python
+__pycache__/
+.venv/
+
+# Editors / OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+Thumbs.db
+desktop.ini
+.claude/settings.local.json

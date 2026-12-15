@@ -1,0 +1,86 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Macropad firmware flasher</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Macropad firmware flasher</h1>
+    <p>Flashes the <a href="https://github.com/rezgalis/macropad">macropad</a> firmware onto a CH552G pad from the
+      browser, over WebUSB. Nothing is installed and nothing leaves your computer.</p>
+    <p class="note"><strong>Experimental.</strong> If it fails, nothing is lost: the bootloader is in ROM, so you can
+      always retry, or flash with <code>build.ps1 -Hex</code> (see the
+      <a href="https://github.com/rezgalis/macropad/tree/main/firmware/ch552g_mini_keyboard#build--flash-windows">firmware README</a>).</p>
+  </header>
+
+  <p id="unsupported" class="error" hidden>This browser has no WebUSB. Use Chrome, Edge, Opera or another
+    Chromium-based browser on desktop or Android.</p>
+
+  <section>
+    <h2>1. Choose the firmware</h2>
+    <div id="variants" class="choices"></div>
+    <label class="file">or a <code>.hex</code> file of your own:
+      <input type="file" id="hexfile" accept=".hex,.ihx">
+    </label>
+    <p id="chosen" class="muted"></p>
+  </section>
+
+  <section>
+    <h2>2. Get the pad ready</h2>
+    <p>Unplug the pad, click <b>Connect &amp; flash</b>, then plug it in in bootloader mode. A device named like
+      <i>USB Module</i> or <i>Unknown device</i> shows up in the browser's list: pick it straight away, because the
+      bootloader only waits a few seconds.</p>
+    <ul>
+      <li><b>Flashed with this firmware before:</b> hold the encoder button while plugging in. Or, while it is
+        running, press the encoder and keys 1–3 together.</li>
+      <li><b>3-key pad, never flashed:</b> short R12 on the underside while plugging in.</li>
+      <li><b>6-key pad, never flashed:</b> bridge the two empty <b>SW2</b> pads on the back (next to the chip) with
+        tweezers while plugging in. Holding key 4 may do the same.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>3. Flash</h2>
+    <button id="flash" disabled>Connect &amp; flash</button>
+    <progress id="progress" max="1" value="0" hidden></progress>
+    <pre id="log" aria-live="polite"></pre>
+  </section>
+
+  <section>
+    <h2>Drivers</h2>
+    <details>
+      <summary>Windows: the device does not show up, or "access denied"</summary>
+      <p>WebUSB needs the <b>WinUSB</b> driver on the bootloader (USB ID <code>4348:55E0</code>). Install it once with
+        <a href="https://zadig.akeo.ie/">Zadig</a>: put the pad in bootloader mode, choose Options → List All
+        Devices, pick the <code>4348 55E0</code> entry, choose WinUSB, then Replace Driver. Do it quickly, or keep the
+        pad in bootloader mode (a never-flashed pad stays there).</p>
+      <p>The Arduino upload (<code>build.ps1 -Upload</code>) uses WCH's own driver instead. To go back to it, remove
+        the WinUSB entry in Device Manager (Uninstall device, with "delete the driver" ticked) and plug in again.</p>
+    </details>
+    <details>
+      <summary>Linux: permission denied</summary>
+      <p>Allow your user to open the bootloader, then plug the pad in again:</p>
+      <pre>echo 'SUBSYSTEM=="usb", ATTRS{idVendor}=="4348", ATTRS{idProduct}=="55e0", MODE="0660", TAG+="uaccess"' |
+  sudo tee /etc/udev/rules.d/50-ch55x-bootloader.rules
+sudo udevadm control --reload-rules</pre>
+    </details>
+    <details>
+      <summary>macOS, ChromeOS</summary>
+      <p>No driver needed.</p>
+    </details>
+  </section>
+
+  <footer>
+    <p>GPL-3.0. The bootloader protocol is ported from
+      <a href="https://github.com/MarsTechHAN/ch552tool">ch55xtool</a>.
+      <a href="https://github.com/rezgalis/macropad">Source</a></p>
+  </footer>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+[package]
+name = "macropad"
+version = "0.3.0"
+description = "Tray app that drives the CH552G macropad"
+authors = ["Kaspars Rezgalis"]
+license = "GPL-3.0-or-later"
+repository = "https://github.com/rezgalis/macropad"
+homepage = "https://github.com/rezgalis/macropad"
+edition = "2024"
+
+[lib]
+# The `_lib` suffix keeps the lib name distinct from the bin name, see https://github.com/rust-lang/cargo/issues/8519
+name = "macropad_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+hidapi = "2"
+chrono = "0.4"
+regex = "1"
+serde_path_to_error = "0.1"
+tauri-plugin-autostart = "2.7.0"
+tauri-plugin-single-instance = "2.5.3"
+
+# The app is Windows-only for now (see docs/roadmap.md, "macOS port").
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Dwm",
+    "Win32_System_Environment",
+    "Win32_System_Threading",
+    "Win32_UI_Accessibility",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = 3
+panic = "abort"
+strip = true

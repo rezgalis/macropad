@@ -1,0 +1,47 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+:root {
+  color-scheme: light dark;
+  --fg: #1d1f23;
+  --muted: #5f6670;
+  --bg: #fafafa;
+  --card: #ffffff;
+  --line: #dde0e4;
+  --accent: #2563eb;
+  --error: #b42318;
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fg: #e6e8eb;
+    --muted: #9aa1ab;
+    --bg: #15171a;
+    --card: #1d2024;
+    --line: #2e3238;
+    --accent: #6b9bff;
+    --error: #ff8a80;
+  }
+}
+body { margin: 0; background: var(--bg); color: var(--fg); }
+main { max-width: 46rem; margin: 0 auto; padding: 2rem 1.25rem 3rem; }
+h1 { font-size: 1.6rem; margin: 0 0 0.5rem; }
+h2 { font-size: 1.1rem; margin: 0 0 0.75rem; }
+a { color: var(--accent); }
+section { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 1.1rem 1.25rem; margin: 1rem 0; }
+code { font-size: 0.9em; }
+pre { overflow-x: auto; font-size: 0.85rem; }
+ul { padding-left: 1.2rem; }
+.note { border-left: 3px solid var(--accent); padding-left: 0.75rem; }
+.muted, footer { color: var(--muted); font-size: 0.9rem; }
+.error { color: var(--error); font-weight: 600; }
+.choices { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem; }
+.choices label { border: 1px solid var(--line); border-radius: 8px; padding: 0.45rem 0.8rem; cursor: pointer; }
+.choices label:has(input:checked) { border-color: var(--accent); outline: 1px solid var(--accent); }
+.choices input { margin-right: 0.4rem; }
+.file { display: block; font-size: 0.95rem; }
+button { font: inherit; font-weight: 600; padding: 0.55rem 1.2rem; border: 0; border-radius: 8px; background: var(--accent); color: #fff; cursor: pointer; }
+button:disabled { opacity: 0.45; cursor: default; }
+progress { display: block; width: 100%; margin-top: 1rem; }
+progress[hidden] { display: none; }
+#log { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 0.6rem 0.8rem; min-height: 3rem; white-space: pre-wrap; margin-bottom: 0; }
+details { margin: 0.4rem 0; }
+summary { cursor: pointer; }
