@@ -43,9 +43,8 @@ npm run build    # -> src-tauri\target\release\bundle\nsis\Macropad_<version>_x6
 
 Run the setup. It installs for the current user (no admin) into `%LOCALAPPDATA%\Macropad`, adds a Start-menu entry,
 and appears in Settings → Apps for uninstalling. Running a newer setup upgrades in place and keeps your settings.
-For each new installer, raise `version` in `src-tauri/tauri.conf.json` first (keep `Cargo.toml` and `package.json` in
-step), so the setup is recognised as an upgrade. Releases are built by GitHub Actions from a version tag; see
-AGENTS.md → Releases.
+Setups are recognised as an upgrade by their version, which release-please raises for each release. Releases are built
+by GitHub Actions; see AGENTS.md → Releases.
 
 - **Start with Windows** is on after the first run of the installed app; switch it in Settings or in Task Manager →
   Startup apps (same switch). Dev builds never register themselves.

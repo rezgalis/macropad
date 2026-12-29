@@ -70,12 +70,27 @@ Static page (no build step) that flashes the firmware over WebUSB, published to 
   bootloader mode, so it is a hand-off to the user.
 
 ## Releases
-1. Raise `version` in `app/src-tauri/tauri.conf.json`, `app/src-tauri/Cargo.toml` and `app/package.json` (plus the two
-   entries at the top of `app/package-lock.json`; `Cargo.lock` follows on the next build). Commit.
-2. Tag and push: `git tag vX.Y.Z && git push origin vX.Y.Z`. `release.yml` checks the tag matches the version, then
-   builds the NSIS installer and the four firmware variants into a **draft** release. A tag like `vX.Y.Z-rc1` makes a
-   pre-release.
+[release-please](https://github.com/googleapis/release-please) derives versions from commit titles on `main`, so every
+commit there is a [Conventional Commit](https://www.conventionalcommits.org). PRs are squash-merged and the PR title
+becomes that commit; `pr-title.yml` checks it. Commits pushed straight to `main` need the prefix too: release-please
+skips a title without one.
+
+| Title | Next version (from 0.4.0) |
+|---|---|
+| `fix: …` | 0.4.1 |
+| `feat: …` | 0.5.0 |
+| `feat!: …` (breaking) | 0.5.0; 1.0.0 only with a `Release-As: 1.0.0` line in the commit body |
+| `docs:`, `chore:`, `ci:`, `refactor:`, `test:`, `build:`, `style:` | no release |
+
+1. `release-please.yml` keeps a release PR open that raises the version everywhere (files in
+   `release-please-config.json`) and writes `CHANGELOG.md`. Leave those, and `.release-please-manifest.json`, to it.
+2. The user merges that PR. It creates the tag and a **draft** release, and `release.yml` attaches the NSIS installer
+   and the four firmware variants.
 3. The user reviews the draft on GitHub and publishes it. Publishing runs `pages.yml`, which updates the web flasher.
+
+- `ReleaseNumber` and `MIN_FIRMWARE` follow the wire format, not the release version, and stay manual (see Protocol).
+  A change to them is breaking (`feat!:`), since pad and app must be updated together.
+- Pre-release: on a branch, set the version by hand, then tag and push `vX.Y.Z-rc1`; `release.yml` builds it.
 
 ## Conventions
 - New files take their folder's licence: `firmware/` is CC BY-SA 3.0 (inherited from upstream), `web/flasher.js` is
