@@ -8,8 +8,8 @@
 - Override expiry is a **user setting**: *until the foreground app changes* / *pinned until released* / *timeout N min*.
 - Each profile has an LED colour, which shows the user which profile is active.
 - One firmware source for every pad: `board.h` sets the key count and pins; the app asks the pad how many keys it has.
-- Releases come from GitHub Actions: a version tag builds the installer and every firmware variant; the web flasher on
-  GitHub Pages serves the same firmware.
+- Releases come from GitHub Actions: commit titles set the version (release-please), its tag builds the installer
+  and every firmware variant; the web flasher on GitHub Pages serves the same firmware.
 
 ## Done
 - Firmware host link: a vendor HID collection (usage page `0xFF00`, report ID 3) next to the keyboard and mouse,

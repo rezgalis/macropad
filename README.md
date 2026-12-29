@@ -63,7 +63,8 @@ AliExpress "CH552G mini keyboard" pads with 3 keys and an encoder, and 6-key pad
 ## Development
 
 Build steps are in each folder's README. Pull requests run the app's checks and build the firmware
-([.github/workflows/ci.yml](.github/workflows/ci.yml)). [AGENTS.md](AGENTS.md) has the project rules: how the
+([.github/workflows/ci.yml](.github/workflows/ci.yml)). Start the PR title with a type such as `feat:` or `fix:`: it
+sets the next version number and goes in the changelog. [AGENTS.md](AGENTS.md) has the project rules: how the
 protocol is versioned, the firmware's memory budget, and the release steps. It is written for coding agents and is just
 as useful for people.
 

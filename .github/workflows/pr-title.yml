@@ -1,0 +1,25 @@
+# PRs are squash-merged, so the PR title becomes the commit title that release-please reads.
+name: PR title
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+  # For the release PR, started by release-please.yml. The job is skipped there, which counts as passed.
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  pr-title:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Title is a Conventional Commit
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          pattern='^(feat|fix|perf|revert|docs|style|refactor|test|build|ci|chore)(\([^()]+\))?!?: [^ ]'
+          if ! [[ "$TITLE" =~ $pattern ]]; then
+            echo "::error::Start the PR title with a type, e.g. \"feat: record right-hand modifiers\" or \"fix(firmware): ...\". See AGENTS.md, Releases."
+            exit 1
+          fi

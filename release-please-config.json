@@ -1,0 +1,21 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "release-type": "simple",
+  "include-component-in-tag": false,
+  "bump-minor-pre-major": true,
+  "draft": true,
+  "force-tag-creation": true,
+  "packages": {
+    ".": {
+      "package-name": "macropad",
+      "extra-files": [
+        { "type": "json", "path": "app/src-tauri/tauri.conf.json", "jsonpath": "$.version" },
+        { "type": "json", "path": "app/package.json", "jsonpath": "$.version" },
+        { "type": "json", "path": "app/package-lock.json", "jsonpath": "$.version" },
+        { "type": "json", "path": "app/package-lock.json", "jsonpath": "$.packages[''].version" },
+        { "type": "toml", "path": "app/src-tauri/Cargo.toml", "jsonpath": "$.package.version" },
+        { "type": "toml", "path": "app/src-tauri/Cargo.lock", "jsonpath": "$.package[?(@.name.value=='macropad')].version" }
+      ]
+    }
+  }
+}
