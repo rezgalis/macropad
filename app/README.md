@@ -154,3 +154,6 @@ Key names for chords: modifiers `ctrl`, `shift`, `alt`, `win`; letters and digit
 `space`, `backspace`, `delete`, `insert`, `home`, `end`, `pageup`, `pagedown`, `up`, `down`, `left`, `right`,
 `printscreen`, `pause`, `capslock`, `menu`, `num0`–`num9`; media `play_pause`, `next_track`, `prev_track`, `stop`,
 `volume_up`, `volume_down`, `volume_mute`; any single punctuation character on your layout (`ctrl+/`), and `plus` for `+`.
+
+To pick a side, use `lctrl`, `rctrl`, `lshift`, `rshift`, `lalt`, `ralt` (or `altgr`), `lwin`, `rwin`. The plain names act
+as the left key. Record writes the plain name for left keys and `rctrl`, `rshift`, `ralt`, `rwin` for right ones.

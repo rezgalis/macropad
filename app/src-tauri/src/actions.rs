@@ -12,7 +12,7 @@ use windows::Win32::UI::Input::KeyboardAndMouse::{
     INPUT, INPUT_0, INPUT_KEYBOARD, INPUT_MOUSE, KEYBD_EVENT_FLAGS, KEYBDINPUT, KEYEVENTF_EXTENDEDKEY, KEYEVENTF_KEYUP,
     KEYEVENTF_UNICODE, MOUSE_EVENT_FLAGS, MOUSEEVENTF_HWHEEL, MOUSEEVENTF_LEFTDOWN, MOUSEEVENTF_LEFTUP,
     MOUSEEVENTF_MIDDLEDOWN, MOUSEEVENTF_MIDDLEUP, MOUSEEVENTF_RIGHTDOWN, MOUSEEVENTF_RIGHTUP, MOUSEEVENTF_WHEEL,
-    MOUSEINPUT, SendInput, VIRTUAL_KEY, VkKeyScanW,
+    MAPVK_VK_TO_VSC, MOUSEINPUT, MapVirtualKeyW, SendInput, VIRTUAL_KEY, VkKeyScanW,
 };
 use windows::Win32::UI::Shell::ShellExecuteW;
 use windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
@@ -130,6 +130,7 @@ impl TryFrom<String> for Chord {
     fn try_from(text: String) -> Result<Self, String> {
         let mut mods = Vec::new();
         let mut main = None;
+        let mut needs_shift = false;
         for token in text.split('+').map(str::trim) {
             if token.is_empty() {
                 return Err(format!("empty key in {text:?} (write \"plus\" for +)"));
@@ -141,11 +142,12 @@ impl TryFrom<String> for Chord {
                 return Err(format!("{text:?} has more than one non-modifier key"));
             } else {
                 let (key, shifted) = key(&lower).ok_or_else(|| format!("unknown key {token:?} in {text:?}"))?;
-                if shifted {
-                    mods.push(Key { vk: VK_SHIFT, extended: false });
-                }
+                needs_shift = shifted;
                 main = Some(key);
             }
+        }
+        if needs_shift && !mods.iter().any(|m| [VK_SHIFT, VK_LSHIFT, VK_RSHIFT].contains(&m.vk)) {
+            mods.push(Key { vk: VK_SHIFT, extended: false });
         }
         mods.dedup();
         mods.extend(main);
@@ -154,13 +156,24 @@ impl TryFrom<String> for Chord {
 }
 
 const VK_SHIFT: u16 = 0x10;
+const VK_LSHIFT: u16 = 0xA0;
+const VK_RSHIFT: u16 = 0xA1;
+const VK_RMENU: u16 = 0xA5;
 
+/// Names without a side send the generic key, which Windows treats as the left one.
 fn modifier(name: &str) -> Option<Key> {
     let (vk, extended) = match name {
         "ctrl" | "control" => (0x11, false),
         "shift" => (VK_SHIFT, false),
         "alt" => (0x12, false),
-        "win" | "super" => (0x5B, true),
+        "win" | "super" | "lwin" => (0x5B, true),
+        "lshift" => (VK_LSHIFT, false),
+        "rshift" => (VK_RSHIFT, false),
+        "lctrl" => (0xA2, false),
+        "rctrl" => (0xA3, true),
+        "lalt" => (0xA4, false),
+        "ralt" | "altgr" => (VK_RMENU, true),
+        "rwin" => (0x5C, true),
         _ => return None,
     };
     Some(Key { vk, extended })
@@ -241,7 +254,12 @@ fn chord_inputs(chord: &Chord, up: bool) -> Vec<INPUT> {
         if up {
             flags |= KEYEVENTF_KEYUP;
         }
-        key_input(k.vk, 0, flags)
+        // Many programs tell left and right modifiers apart by scan code.
+        let scan = match k.vk {
+            VK_LSHIFT..=VK_RMENU => unsafe { MapVirtualKeyW(k.vk as u32, MAPVK_VK_TO_VSC) as u16 },
+            _ => 0,
+        };
+        key_input(k.vk, scan, flags)
     })
     .collect()
 }
@@ -398,6 +416,46 @@ mod tests {
         assert_eq!(chord("volume_up").unwrap(), [(0xAF, true)]);
         assert_eq!(chord("ctrl+pagedown").unwrap(), [(0x11, false), (0x22, true)]);
         assert_eq!(chord("win").unwrap(), [(0x5B, true)]);
+    }
+
+    #[test]
+    fn parses_sided_modifiers() {
+        for (name, key) in [
+            ("lshift", (0xA0, false)),
+            ("rshift", (0xA1, false)),
+            ("lctrl", (0xA2, false)),
+            ("rctrl", (0xA3, true)),
+            ("lalt", (0xA4, false)),
+            ("ralt", (0xA5, true)),
+            ("altgr", (0xA5, true)),
+            ("lwin", (0x5B, true)),
+            ("rwin", (0x5C, true)),
+        ] {
+            assert_eq!(chord(name).unwrap(), [key], "{name}");
+            assert_eq!(chord(&format!("{name}+c")).unwrap(), [key, (0x43, false)], "{name}+c");
+        }
+    }
+
+    #[test]
+    fn shifted_punctuation_adds_shift_only_when_missing() {
+        // Whichever key types "?" on this layout, an explicit shift is the only one pressed.
+        for shift in [("shift", 0x10), ("lshift", 0xA0), ("rshift", 0xA1)] {
+            let keys = chord(&format!("{}+ctrl+?", shift.0)).unwrap();
+            assert_eq!(keys.len(), 3);
+            assert_eq!(keys[..2], [(shift.1, false), (0x11, false)]);
+        }
+    }
+
+    #[test]
+    fn sided_modifiers_carry_scan_codes() {
+        let scans = |s: &str| -> Vec<u16> {
+            let chord = Chord::try_from(s.to_string()).unwrap();
+            chord_inputs(&chord, false).iter().map(|i| unsafe { i.Anonymous.ki.wScan }).collect()
+        };
+        assert_eq!(scans("lshift+rshift"), [0x2A, 0x36]);
+        assert_eq!(scans("rctrl+c"), [0x1D, 0]);
+        assert_eq!(scans("ralt"), [0x38]);
+        assert_eq!(scans("ctrl+c"), [0, 0]);
     }
 
     #[test]
